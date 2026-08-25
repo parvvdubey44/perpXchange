@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String     @id @default(uuid())
+  username    String     @unique
+  password    String
+  avlBalance  Decimal    @db.Decimal(30, 10)
+  lockBalance Decimal    @db.Decimal(30, 10)
+  orders      Order[]
+  positions   Position[]
+}
+
+model Order {
+  id         String      @id @default(uuid())
+  userId     String
+  assetId    String
+  type       Type
+  qty        Decimal     @db.Decimal(30, 10)
+  price      Decimal     @db.Decimal(30, 10)
+  margin     Decimal     @db.Decimal(30, 10)
+  leverage   Decimal     @db.Decimal(30, 10)
+  side       Side
+  status     OrderStatus @default(OPENED)
+  createdAt  DateTime    @default(now())
+
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset      Stock   @relation(fields: [assetId], references: [id])
+  buyFills   Fill[]  @relation("BuyOrder")
+  sellFills  Fill[]  @relation("SellOrder")
+}
+
+model Fill {
+  id          String    @id @default(uuid())
+  assetId     String
+  price       Decimal     @db.Decimal(30, 10)
+  quantity    Decimal     @db.Decimal(30, 10)   
+  buyOrderId  String
+  sellOrderId String
+  createdAt   DateTime  @default(now())
+
+  asset       Stock  @relation(fields: [assetId], references: [id])
+  buyOrder    Order  @relation("BuyOrder",  fields: [buyOrderId],  references: [id])
+  sellOrder   Order  @relation("SellOrder", fields: [sellOrderId], references: [id])
+
+} 
+
+model Stock {
+  id          String @id @default(uuid())
+  title       String
+  symbol      String @unique
+  fills       Fill[]
+  orders      Order[]
+  positions   Position[]
+}
+
+model Position {
+  id         String @id @default(uuid())
+  userId     String
+  assetId    String
+  side       Side
+  qty        Decimal    @db.Decimal(30, 10)
+  leverage   Decimal    @db.Decimal(30, 10)
+  avgPrice   Decimal    @db.Decimal(30, 10)
+  lqdnPrice  Decimal    @db.Decimal(30, 10)
+  lqdnMargin Decimal    @db.Decimal(30, 10)
+  status     Pstatus
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user      User    @relation(fields: [userId], references: [id])
+  asset     Stock   @relation(fields: [assetId], references: [id])
+
+  @@index([userId])
+  @@index([assetId])
+  @@index([status])
+
+  @@unique([userId, assetId, side, status])
+}
+
+
+enum Side {
+  LONG
+  SHORT
+}
+
+enum OrderStatus {
+  OPENED
+  FILLED
+  CANCELLED
+  PARTIALLY_FILLED
+}
+
+enum Type {
+  MARKET
+  LIMIT
+}
+
+enum Pstatus {
+  OPEN
+  CLOSED
+  LIQUIDATED
+}
