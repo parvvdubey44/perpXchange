@@ -11,4 +11,10 @@ PerpXchange is a trading platform focused on perpetual futures, providing fast e
 ## Status
 Early development.
 
+## Setup
 
+Requires [Bun](https://bun.sh).
+
+```bash
+bun install
+```
