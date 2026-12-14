@@ -1,0 +1,19 @@
+{
+  "name": "api",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@types/redis": "^4.0.11",
+    "db": "*",
+    "ioredis": "^6.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "redis": "^6.3.0"
+  }
+}
