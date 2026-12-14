@@ -18,3 +18,13 @@ Requires [Bun](https://bun.sh).
 ```bash
 bun install
 ```
+
+## Database
+
+Copy `packages/db/.env.example` to `packages/db/.env` and set your `DATABASE_URL`. Then run:
+
+```bash
+cd packages/db
+bunx prisma migrate dev
+bunx prisma generate
+```
