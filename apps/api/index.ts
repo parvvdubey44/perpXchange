@@ -1,5 +1,7 @@
 import express from "express";
-import { signup, signin } from "./src/auth/auth.controller";
+import {signup, signin} from "./src/auth/auth.controller";
+import  accountRouter from "./src/account";
+import assetRouter from "./src/assets"
 
 const app = express();
 
@@ -7,6 +9,9 @@ app.use(express.json());
 
 app.post("/signup", signup);
 app.post("/signin", signin);
+app.use("/account", accountRouter);
+app.use("/asset", assetRouter)
+
 
 app.listen(3005, () => {
   console.log("Server running on port 3005");
