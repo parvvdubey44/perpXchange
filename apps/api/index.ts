@@ -1,5 +1,7 @@
 import express from "express";
 import {signup, signin} from "./src/auth/auth.controller";
+import  fillsRouter from "./src/fills";
+import  positionRouter from "./src/positions";
 import  accountRouter from "./src/account";
 import assetRouter from "./src/assets"
 
@@ -9,6 +11,8 @@ app.use(express.json());
 
 app.post("/signup", signup);
 app.post("/signin", signin);
+app.use("/fills", fillsRouter);
+app.use("/positions", positionRouter);
 app.use("/account", accountRouter);
 app.use("/asset", assetRouter)
 
