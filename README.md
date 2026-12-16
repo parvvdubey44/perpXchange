@@ -28,3 +28,14 @@ cd packages/db
 bunx prisma migrate dev
 bunx prisma generate
 ```
+
+## API
+
+Copy `apps/api/.env.example` to `apps/api/.env` and set your own `JWT_SECRET`. Then:
+
+```bash
+cd apps/api
+bun run index.ts
+```
+
+Routes: `POST /signup`, `POST /signin`, `GET /account`, `GET /asset`, `GET /fills`, `GET /positions/open/:marketId`, `GET /positions/closed/:marketId`.
