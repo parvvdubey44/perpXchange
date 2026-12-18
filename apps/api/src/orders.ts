@@ -15,7 +15,6 @@ const orderbook = {
   lastTradedPrice: 100,
 };
 
-
 router.post("/", middleware, async (req, res) => {
   const { action, assetId, qty, type, price, leverage } = req.body;
 
@@ -70,8 +69,8 @@ router.post("/", middleware, async (req, res) => {
       return res.json(
         "you do not have sufficient balance to make this purchase",
       );
-
-  } else {    //logic of selling the stock
+  } else {
+    //logic of selling the stock
     if (type === "LIMIT") {
       margin = (qty * price) / leverage;
       if (user.avlBalance.lessThan(margin))
@@ -94,15 +93,15 @@ router.post("/", middleware, async (req, res) => {
   const [order] = await prisma.$transaction([
     prisma.order.create({
       data: {
-      userId,
-      assetId,
-      type,
-      qty: decQty,
-      price: decPrice,
-      margin: decMargin,
-      leverage: decLeverage,
-      side: action === "buy" ? "LONG" : "SHORT",
-    },
+        userId,
+        assetId,
+        type,
+        qty: decQty,
+        price: decPrice,
+        margin: decMargin,
+        leverage: decLeverage,
+        side: action === "buy" ? "LONG" : "SHORT",
+      },
     }),
 
     prisma.user.update({
@@ -116,15 +115,31 @@ router.post("/", middleware, async (req, res) => {
     }),
   ]);
 
-  
-  
+  const orderEvent = {
+    orderId: order.id,
+    userId: order.userId,
+    assetId: order.assetId,
+    side: order.side,
+    type,
+    qty: numQty,
+    price: execPrice,
+    margin: decMargin.toString(),
+    leverage: numLeverage,
+    createdAt: order.createdAt.toISOString(),
+  };
+
+  const result = await redis.xadd(
+    "orders:new",
+    "*",
+    "data",
+    JSON.stringify(orderEvent),
+  );
 
   return res.status(201).json({
     message: "order has been placed",
     order,
   });
 });
-
 
 router.delete("/:orderId", middleware, async (req, res) => {
   const { orderId } = req.params;
@@ -170,8 +185,8 @@ router.delete("/:orderId", middleware, async (req, res) => {
       prisma.user.update({
         where: { id },
         data: {
-          avlBalance: user.avlBalance.plus(refundMargin),
-          lockBalance: user.lockBalance.minus(refundMargin),
+          avlBalance: { increment: refundMargin },
+          lockBalance: { decrement: refundMargin },
         },
       }),
 
@@ -205,8 +220,7 @@ router.delete("/:orderId", middleware, async (req, res) => {
   }
 });
 
-
-router.get("/orders/open/:marketId", middleware, async (req, res) => {
+router.get("/open/:marketId", middleware, async (req, res) => {
   const { marketId } = req.params;
 
   if (Array.isArray(marketId))
@@ -228,8 +242,7 @@ router.get("/orders/open/:marketId", middleware, async (req, res) => {
   });
 });
 
-
-router.get("/orders/:marketId", middleware, async (req, res) => {
+router.get("/:marketId", middleware, async (req, res) => {
   const { marketId } = req.params;
 
   if (Array.isArray(marketId))
