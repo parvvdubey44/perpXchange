@@ -3,9 +3,7 @@ import middleware from "./auth/auth.middleware";
 import { Router } from "express";
 import { Decimal } from "@prisma/client/runtime/client";
 import { redis } from "../src/redis";
-import { createClient } from "redis";
 
-const client = createClient();
 const router = Router();
 
 const JWT_SECRET = process.env.JWT_SECRET!;
@@ -120,7 +118,7 @@ router.post("/", middleware, async (req, res) => {
     userId: order.userId,
     assetId: order.assetId,
     side: order.side,
-    type,
+    type: order.type,
     qty: numQty,
     price: execPrice,
     margin: decMargin.toString(),
